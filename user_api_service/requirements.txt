@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pymongo
+pydantic[email]
+python-multipart
+passlib[bcrypt]
+bcrypt==4.0.1
+pyjwt
+redis

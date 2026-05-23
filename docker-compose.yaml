@@ -1,0 +1,68 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: se5-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: se5-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  user-api:
+    build:
+      context: ./user_api_service
+    container_name: se5-user-api
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      MONGO_DB: warehouse_db
+      MONGO_USER: root
+      MONGO_PASSWORD: root
+      MONGO_AUTH_SOURCE: admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      CACHE_ENABLED: "true"
+      RATE_LIMIT_ENABLED: "true"
+    depends_on:
+      - mongo
+      - redis
+
+  warehouse-api:
+    build:
+      context: ./warehouse_api_service
+    container_name: se5-warehouse-api
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    environment:
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      MONGO_DB: warehouse_db
+      MONGO_USER: root
+      MONGO_PASSWORD: root
+      MONGO_AUTH_SOURCE: admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      CACHE_ENABLED: "true"
+      RATE_LIMIT_ENABLED: "true"
+    depends_on:
+      - mongo
+      - redis
+
+volumes:
+  mongo-data:
